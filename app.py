@@ -17,22 +17,22 @@ ARTIFACT = HERE / "artifacts"
 
 app = Flask(__name__)
 
-metrics = json.load(open(ARTIFACT / "metrics.json"))
-FEATURES = metrics["features"]
-MEAN = np.array(metrics["mean"], dtype=np.float32)
-STD = np.array(metrics["std"], dtype=np.float32)
+metrics = json.load(open(ARTIFACT / "metrics.json", encoding="utf-8"))
+FITUR = metrics["features"]
+RATA_RATA = np.array(metrics["mean"], dtype=np.float32)
+STANDAR_DEVIASI = np.array(metrics["std"], dtype=np.float32)
 
 # Model dimuat sekali saat server mulai.
-model = CreditMLP(len(FEATURES))
+model = CreditMLP(len(FITUR))
 model.load_state_dict(torch.load(ARTIFACT / "model.pt", map_location="cpu"))
 model.eval()
 
 
-def predict(application: dict) -> float:
-    """Hitung probabilitas gagal bayar dari satu data nasabah."""
-    x = np.array([[float(application[f]) for f in FEATURES]], dtype=np.float32)
-    x = (x - MEAN) / STD
-    x = np.clip(x, -5.0, 5.0)  # jaga input ekstrem agar tidak saturasi 0%/100%
+def prediksi_risiko(data_nasabah: dict) -> float:
+    """Hitung probabilitas gagal bayar (0..1) dari satu profil nasabah."""
+    x = np.array([[float(data_nasabah[f]) for f in FITUR]], dtype=np.float32)
+    x = (x - RATA_RATA) / STANDAR_DEVIASI
+    x = np.clip(x, -5.0, 5.0)  # jaga input ekstrem agar tidak mentok 0%/100%
     with torch.no_grad():
         logit = model(torch.from_numpy(x))
     return float(torch.sigmoid(logit).item())
@@ -51,7 +51,7 @@ def health():
 @app.route("/api/predict", methods=["POST"])
 def api_predict():
     try:
-        p = predict(request.get_json(force=True))
+        p = prediksi_risiko(request.get_json(force=True))
     except (KeyError, ValueError, TypeError) as exc:
         return jsonify({"error": f"Input tidak valid: {exc}"}), 400
     return jsonify({"probability": p, "percent": round(p * 100, 1)})

@@ -13,7 +13,14 @@
   }
   .wrap { max-width: 720px; margin: 0 auto; }
   h1 { font-size: 22px; font-weight: 650; }
-  .sub { color: #64748b; font-size: 13.5px; margin-top: 5px; margin-bottom: 24px; }
+  .sub { color: #64748b; font-size: 13.5px; margin-top: 5px; margin-bottom: 18px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .preset-btn {
+    width: auto; margin-top: 0; padding: 7px 12px;
+    background: #fff; color: #334155; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .preset-btn:hover { background: #e2e8f0; color: #0f172a; }
   .card {
     background: #fff; border: 1px solid #e2e8f0;
     border-radius: 12px; padding: 22px; margin-bottom: 18px;
@@ -34,13 +41,13 @@
     outline: none; border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37,99,235,.12);
   }
-  button {
+  button.primary {
     width: 100%; padding: 13px; margin-top: 4px;
     background: #2563eb; color: #fff; border: 0; border-radius: 9px;
     font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
   }
-  button:hover { background: #1d4ed8; }
-  button:disabled { background: #94a3b8; cursor: wait; }
+  button.primary:hover { background: #1d4ed8; }
+  button.primary:disabled { background: #94a3b8; cursor: wait; }
   #result { text-align: center; }
   .pct { font-size: 64px; font-weight: 700; letter-spacing: -2.5px; line-height: 1; }
   .pct-label { font-size: 13px; color: #64748b; margin-top: 6px; }
@@ -61,14 +68,20 @@
 <div class="wrap">
 
   <h1>Prediksi Risiko Kredit</h1>
-  <p class="sub">Pilih data nasabah, klik tombol, hasil langsung muncul.</p>
+  <p class="sub">Pilih data nasabah atau klik contoh kasus di bawah, lalu hitung probabilitas gagal bayar.</p>
+
+  <div class="presets">
+    <button type="button" class="preset-btn" onclick="isiContoh('lancar')">Contoh: Nasabah Lancar</button>
+    <button type="button" class="preset-btn" onclick="isiContoh('sedang')">Contoh: Risiko Sedang</button>
+    <button type="button" class="preset-btn" onclick="isiContoh('tinggi')">Contoh: Telat Bayar</button>
+  </div>
 
   <div class="card">
     <h2>Data Nasabah</h2>
     <div class="grid">
       <div>
-        <label>Status Bayar Terakhir</label>
-        <select id="PAY_0">
+        <label>Status Bayar Bulan Terakhir</label>
+        <select id="status_bayar_bln_1">
           <option value="-1">Lunas tepat waktu</option>
           <option value="0" selected>Bayar minimum</option>
           <option value="1">Terlambat 1 bulan</option>
@@ -83,7 +96,7 @@
       </div>
       <div>
         <label>Limit Kredit</label>
-        <select id="LIMIT_BAL">
+        <select id="limit_kredit">
           <option value="80000">≤ Rp 40 juta</option>
           <option value="150000" selected>Rp 40 – 75 juta</option>
           <option value="300000">Rp 75 – 150 juta</option>
@@ -93,28 +106,48 @@
         </select>
       </div>
       <div>
+        <label>Tagihan Bulan Terakhir</label>
+        <select id="tagihan_bln_1">
+          <option value="10000">≈ Rp 5 juta</option>
+          <option value="50000" selected>≈ Rp 25 juta</option>
+          <option value="120000">≈ Rp 60 juta</option>
+          <option value="250000">≈ Rp 125 juta</option>
+          <option value="400000">≈ Rp 200 juta</option>
+        </select>
+      </div>
+      <div>
+        <label>Pembayaran Bulan Terakhir</label>
+        <select id="pembayaran_bln_1">
+          <option value="0">Belum bayar (Rp 0)</option>
+          <option value="3000">≈ Rp 1,5 juta</option>
+          <option value="8000" selected>≈ Rp 4 juta</option>
+          <option value="25000">≈ Rp 12,5 juta</option>
+          <option value="60000">≈ Rp 30 juta</option>
+        </select>
+      </div>
+      <div>
         <label>Umur</label>
-        <input type="number" id="AGE" value="35" min="18" max="80">
+        <input type="number" id="umur" value="35" min="18" max="80">
       </div>
       <div>
         <label>Jenis Kelamin</label>
-        <select id="SEX">
+        <select id="jenis_kelamin">
           <option value="1">Laki-laki</option>
           <option value="2">Perempuan</option>
         </select>
       </div>
       <div>
         <label>Pendidikan</label>
-        <select id="EDUCATION">
-          <option value="1">S1 ke atas</option>
-          <option value="2" selected>SMA / SMK</option>
-          <option value="3">SMP ke bawah</option>
+        <select id="pendidikan">
+          <option value="1">Pascasarjana (S2/S3)</option>
+          <option value="2" selected>Universitas (S1)</option>
+          <option value="3">SMA / SMK</option>
           <option value="4">Lainnya</option>
         </select>
       </div>
       <div>
         <label>Status Pernikahan</label>
-        <select id="MARRIAGE">
+        <select id="status_pernikahan">
           <option value="1">Menikah</option>
           <option value="2" selected>Belum menikah</option>
           <option value="3">Lainnya</option>
@@ -123,7 +156,7 @@
     </div>
   </div>
 
-  <button id="btn" onclick="predict()">Hitung Probabilitas Gagal Bayar</button>
+  <button id="btn" class="primary" onclick="hitungPrediksi()">Hitung Probabilitas Gagal Bayar</button>
 
   <div class="card" id="result-card" style="display:none; margin-top:18px">
     <h2>Hasil Prediksi</h2>
@@ -133,28 +166,53 @@
 </div>
 
 <script>
-// Field yang tidak ditampilkan: diisi nilai wajar otomatis.
-const HIDDEN = {
-  PAY_2: 0, PAY_3: 0, PAY_4: 0, PAY_5: 0, PAY_6: 0,
-  BILL_AMT1: 50000, BILL_AMT2: 48000, BILL_AMT3: 46000,
-  BILL_AMT4: 44000, BILL_AMT5: 42000, BILL_AMT6: 40000,
-  PAY_AMT1: 8000, PAY_AMT2: 7500, PAY_AMT3: 7000,
-  PAY_AMT4: 6800, PAY_AMT5: 6500, PAY_AMT6: 6000
+const CONTOH = {
+  lancar: { status_bayar_bln_1: "-1", limit_kredit: "500000", tagihan_bln_1: "10000", pembayaran_bln_1: "25000", umur: 38, jenis_kelamin: "2", pendidikan: "1", status_pernikahan: "1" },
+  sedang: { status_bayar_bln_1: "0",  limit_kredit: "150000", tagihan_bln_1: "50000", pembayaran_bln_1: "8000",  umur: 35, jenis_kelamin: "1", pendidikan: "2", status_pernikahan: "2" },
+  tinggi: { status_bayar_bln_1: "2",  limit_kredit: "80000",  tagihan_bln_1: "120000", pembayaran_bln_1: "0",    umur: 26, jenis_kelamin: "1", pendidikan: "3", status_pernikahan: "2" }
 };
 
-function collect() {
-  const payload = {};
-  payload.LIMIT_BAL = parseFloat(document.getElementById("LIMIT_BAL").value);
-  payload.AGE = parseFloat(document.getElementById("AGE").value);
-  payload.PAY_0 = parseInt(document.getElementById("PAY_0").value);
-  payload.SEX = parseInt(document.getElementById("SEX").value);
-  payload.EDUCATION = parseInt(document.getElementById("EDUCATION").value);
-  payload.MARRIAGE = parseInt(document.getElementById("MARRIAGE").value);
-  Object.assign(payload, HIDDEN);
-  return payload;
+function isiContoh(jenis) {
+  const c = CONTOH[jenis];
+  for (const [k, v] of Object.entries(c)) {
+    document.getElementById(k).value = v;
+  }
+  hitungPrediksi();
 }
 
-async function predict() {
+function kumpulkanData() {
+  const status1 = parseInt(document.getElementById("status_bayar_bln_1").value);
+  const tagihan1 = parseFloat(document.getElementById("tagihan_bln_1").value);
+  const bayar1 = parseFloat(document.getElementById("pembayaran_bln_1").value);
+
+  return {
+    limit_kredit: parseFloat(document.getElementById("limit_kredit").value),
+    jenis_kelamin: parseInt(document.getElementById("jenis_kelamin").value),
+    pendidikan: parseInt(document.getElementById("pendidikan").value),
+    status_pernikahan: parseInt(document.getElementById("status_pernikahan").value),
+    umur: parseFloat(document.getElementById("umur").value),
+    status_bayar_bln_1: status1,
+    status_bayar_bln_2: status1 > 0 ? Math.max(0, status1 - 1) : status1,
+    status_bayar_bln_3: 0,
+    status_bayar_bln_4: 0,
+    status_bayar_bln_5: 0,
+    status_bayar_bln_6: 0,
+    tagihan_bln_1: tagihan1,
+    tagihan_bln_2: Math.round(tagihan1 * 0.96),
+    tagihan_bln_3: Math.round(tagihan1 * 0.92),
+    tagihan_bln_4: Math.round(tagihan1 * 0.88),
+    tagihan_bln_5: Math.round(tagihan1 * 0.84),
+    tagihan_bln_6: Math.round(tagihan1 * 0.80),
+    pembayaran_bln_1: bayar1,
+    pembayaran_bln_2: Math.round(bayar1 * 0.95),
+    pembayaran_bln_3: Math.round(bayar1 * 0.90),
+    pembayaran_bln_4: Math.round(bayar1 * 0.85),
+    pembayaran_bln_5: Math.round(bayar1 * 0.80),
+    pembayaran_bln_6: Math.round(bayar1 * 0.75)
+  };
+}
+
+async function hitungPrediksi() {
   const btn = document.getElementById("btn");
   btn.disabled = true;
   btn.textContent = "Menghitung...";
@@ -162,11 +220,11 @@ async function predict() {
     const res = await fetch("/api/predict", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(collect())
+      body: JSON.stringify(kumpulkanData())
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Gagal memproses");
-    render(data);
+    tampilkanHasil(data);
   } catch (err) {
     document.getElementById("result-card").style.display = "";
     document.getElementById("result").innerHTML = `<div class="err">${err.message}</div>`;
@@ -176,7 +234,7 @@ async function predict() {
   }
 }
 
-function render(d) {
+function tampilkanHasil(d) {
   const p = d.probability, pct = d.percent;
   let cls, color, verdict;
   if (p < 0.20)      { cls = "low";  color = "#16a34a"; verdict = "Risiko Rendah"; }
@@ -190,10 +248,9 @@ function render(d) {
     <div class="bar"><div style="width:${Math.min(pct,100)}%;background:${color}"></div></div>
     <div class="verdict ${cls}">${verdict}</div>
     <p class="note">
-      Angka ini estimasi probabilistik dari model, bukan keputusan final.
+      Angka ini estimasi probabilistik dari model Neural Network (MLP), bukan keputusan final.
       Model dilatih pada {{ "{}".format(metrics.n_train) }} data historis dan diuji pada
-      {{ "{}".format(metrics.n_test) }} data yang belum pernah dilihat,
-      dengan AUC-ROC {{ "%.3f"|format(metrics.auc) }}.
+      {{ "{}".format(metrics.n_test) }} data uji (AUC-ROC {{ "%.3f"|format(metrics.auc) }}).
     </p>
   `;
 }
