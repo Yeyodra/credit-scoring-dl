@@ -21,6 +21,9 @@ metrics = json.load(open(ARTIFACT / "metrics.json", encoding="utf-8"))
 FITUR = metrics["features"]
 RATA_RATA = np.array(metrics["mean"], dtype=np.float32)
 STANDAR_DEVIASI = np.array(metrics["std"], dtype=np.float32)
+BASE_RATE = float(metrics["base_rate"])
+# Koreksi prior Bayes karena training memakai pos_weight = (1 - base_rate) / base_rate
+LOG_POS_WEIGHT = float(np.log((1.0 - BASE_RATE) / BASE_RATE))
 
 # Model dimuat sekali saat server mulai.
 model = CreditMLP(len(FITUR))
@@ -34,7 +37,7 @@ def prediksi_risiko(data_nasabah: dict) -> float:
     x = (x - RATA_RATA) / STANDAR_DEVIASI
     x = np.clip(x, -5.0, 5.0)  # jaga input ekstrem agar tidak mentok 0%/100%
     with torch.no_grad():
-        logit = model(torch.from_numpy(x))
+        logit = model(torch.from_numpy(x)) - LOG_POS_WEIGHT
     return float(torch.sigmoid(logit).item())
 
 

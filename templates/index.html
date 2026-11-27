@@ -169,7 +169,7 @@
 <script>
 const CONTOH = {
   lancar: { status_bayar_bln_1: "-1", limit_kredit: "500000", tagihan_bln_1: "10000", pembayaran_bln_1: "10000", umur: 38, jenis_kelamin: "2", pendidikan: "1", status_pernikahan: "1" },
-  sedang: { status_bayar_bln_1: "0",  limit_kredit: "150000", tagihan_bln_1: "50000", pembayaran_bln_1: "8000",  umur: 35, jenis_kelamin: "1", pendidikan: "2", status_pernikahan: "2" },
+  sedang: { status_bayar_bln_1: "1",  limit_kredit: "150000", tagihan_bln_1: "50000", pembayaran_bln_1: "3000",  umur: 30, jenis_kelamin: "1", pendidikan: "2", status_pernikahan: "2" },
   tinggi: { status_bayar_bln_1: "2",  limit_kredit: "80000",  tagihan_bln_1: "120000", pembayaran_bln_1: "0",    umur: 26, jenis_kelamin: "1", pendidikan: "3", status_pernikahan: "2" }
 };
 
@@ -194,10 +194,10 @@ function kumpulkanData() {
     umur: parseFloat(document.getElementById("umur").value),
     status_bayar_bln_1: status1,
     status_bayar_bln_2: status1 > 0 ? Math.max(0, status1 - 1) : status1,
-    status_bayar_bln_3: 0,
-    status_bayar_bln_4: 0,
-    status_bayar_bln_5: 0,
-    status_bayar_bln_6: 0,
+    status_bayar_bln_3: status1 > 0 ? Math.max(0, status1 - 2) : status1,
+    status_bayar_bln_4: status1 <= 0 ? status1 : 0,
+    status_bayar_bln_5: status1 <= 0 ? status1 : 0,
+    status_bayar_bln_6: status1 <= 0 ? status1 : 0,
     tagihan_bln_1: tagihan1,
     tagihan_bln_2: Math.round(tagihan1 * 0.96),
     tagihan_bln_3: Math.round(tagihan1 * 0.92),
